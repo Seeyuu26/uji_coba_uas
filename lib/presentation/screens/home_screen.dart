@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-// Pastikan semua path import ini benar
 import 'package:kuman_yukk/core/app_colors.dart';
-import 'package:kuman_yukk/data/dummy_data.dart';
+import 'package:kuman_yukk/data/models/category_model.dart';
+import 'package:kuman_yukk/data/models/product_model.dart'; // Import model
+import 'package:kuman_yukk/data/services/api_service.dart';
 import 'package:kuman_yukk/presentation/widgets/category_card.dart';
 import 'package:kuman_yukk/presentation/widgets/recommended_card.dart';
 
@@ -10,41 +11,26 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // <--- 'context' ada di sini
     return Scaffold(
-      // DIUBAH: Mengganti background agar sesuai desain Figma (putih-pucat)
       backgroundColor: const Color(0xFFFAFAFA),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(vertical: 16.0),
           children: [
-            // 1. Custom App Bar
-            // --- PERUBAHAN 1 DI SINI ---
-            _buildAppBar(context), // <-- 'context' dilewatkan
-            // --------------------------
-            // DIUBAH: Mengurangi spasi vertikal
+            _buildAppBar(context),
             const SizedBox(height: 20),
-
-            // 2. Search Bar
-            _buildSearchBar(),
-            // DIUBAH: Mengurangi spasi vertikal
+            _buildSearchBar(context), // Search sekarang aktif
             const SizedBox(height: 20),
-
-            // 3. Promo Banner
             _buildPromoBanner(),
-            // DIUBAH: Mengurangi spasi vertikal
             const SizedBox(height: 20),
 
-            // 4. Kategori
+            // KATEGORI DARI API
             _buildSectionTitle('Kategori', () {}),
             const SizedBox(height: 16),
-
-            // --- PERBAIKAN DI SINI ---
-            _buildCategoryList(context), // <--- 'context' dilewatkan ke method
-            // DIUBAH: Mengurangi spasi vertikal
+            _buildCategoryList(context),
             const SizedBox(height: 20),
 
-            // 5. Recommended
+            // REKOMENDASI (Kita ambil semua makanan dari search kosong sebagai contoh)
             _buildSectionTitle('Recommended', () {}),
             const SizedBox(height: 16),
             _buildRecommendedList(),
@@ -54,7 +40,6 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  // Widget untuk Judul Section (Kategori, Recommended)
   Widget _buildSectionTitle(String title, VoidCallback onViewAll) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -63,7 +48,6 @@ class HomeScreen extends StatelessWidget {
         children: [
           Text(
             title,
-            // DIUBAH: Ukuran font diperbesar
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
           ),
           if (title == 'Recommended')
@@ -71,8 +55,7 @@ class HomeScreen extends StatelessWidget {
               onPressed: onViewAll,
               child: const Text(
                 'Lihat semua >',
-                // DIUBAH: Ukuran font diperbesar
-                style: TextStyle(color: AppColors.primary, fontSize: 20),
+                style: TextStyle(color: AppColors.primary, fontSize: 16),
               ),
             ),
         ],
@@ -80,185 +63,116 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  // --- PERBAIKAN DI SINI ---
-  // Widget untuk list Kategori
+  // --- WIDGET KATEGORI DENGAN API ---
   Widget _buildCategoryList(BuildContext context) {
-    // <--- 'context' diterima di sini
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: dummyCategories.map((category) {
-          return GestureDetector(
-            onTap: () {
-              // Sekarang 'context' sudah dikenali
-              Navigator.pushNamed(context, '/category');
+    return FutureBuilder<List<CategoryModel>>(
+      future: ApiService().getCategories(), // Panggil API
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        } else if (snapshot.hasError) {
+          return Center(child: Text("Error: ${snapshot.error}"));
+        } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+          return const Center(child: Text("Data Kosong"));
+        }
+
+        return SizedBox(
+          height: 120, // Tinggi area scroll
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: snapshot.data!.length,
+            itemBuilder: (context, index) {
+              final category = snapshot.data![index];
+              return GestureDetector(
+                onTap: () {
+                  // Kirim Map argumen (ID dan Nama)
+                  Navigator.pushNamed(
+                    context,
+                    '/category',
+                    arguments: {'id': category.id, 'name': category.name},
+                  );
+                },
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 16.0),
+                  child: CategoryCard(category: category),
+                ),
+              );
             },
-            child: CategoryCard(category: category),
-          );
-        }).toList(),
-      ),
+          ),
+        );
+      },
     );
   }
-  // ----------------------------------------
 
-  // Widget untuk list Recommended
+  // --- WIDGET RECOMMENDED DENGAN API (Opsional: Ambil random/search) ---
   Widget _buildRecommendedList() {
-    // DIUBAH: Tinggi card disesuaikan
-    return SizedBox(
-      height: 250,
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12.0),
-        itemCount: dummyRecommended.length,
-        itemBuilder: (context, index) {
-          final product = dummyRecommended[index];
-          return RecommendedCard(product: product);
+    return FutureBuilder<List<ProductModel>>(
+      future: ApiService().searchMeals(''), // Ambil semua data sebagai contoh
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (!snapshot.hasData || snapshot.data!.isEmpty) {
+          return const SizedBox();
+        }
+
+        return SizedBox(
+          height: 250,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: snapshot.data!.length,
+            itemBuilder: (context, index) {
+              return RecommendedCard(product: snapshot.data![index]);
+            },
+          ),
+        );
+      },
+    );
+  }
+
+  // --- Widget Lainnya (AppBar, SearchBar, Promo) ---
+
+  Widget _buildSearchBar(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      child: GestureDetector(
+        onTap: () {
+          // Navigasi ke halaman Search saat diklik
+          Navigator.pushNamed(context, '/search');
         },
-      ),
-    );
-  }
-
-  // Widget untuk Promo Banner
-  Widget _buildPromoBanner() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0),
-      child: Card(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        clipBehavior: Clip.antiAlias,
-        child: Stack(
-          alignment: Alignment.centerLeft,
-          children: [
-            Image.asset(
-              'assets/images/promo_banner.png',
-              height: 200,
-              width: double.infinity,
-              fit: BoxFit.cover,
-            ),
-            Container(
-              height: 200,
-              width: double.infinity,
-              decoration: BoxDecoration(color: Colors.black.withOpacity(0.6)),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Soto Banjar  |   Kerupuk   |  Minum',
-                    // DIUBAH: Ukuran font diperbesar
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Dapatkan paket murah hanya\ndi KumanYuk sekarang!',
-                    style: TextStyle(
-                      color: Colors.white,
-                      // DIUBAH: Ukuran font diperbesar
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Hanya 20rb',
-                        style: TextStyle(
-                          color: Colors.white,
-                          // DIUBAH: Ukuran font diperbesar
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(width: 22),
-                      ElevatedButton(
-                        onPressed: () {},
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                        ),
-                        child: const Text(
-                          'Pesan Sekarang',
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: Colors.grey.shade300),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.search, color: AppColors.textGrey, size: 28),
+              const SizedBox(width: 12),
+              Text(
+                'Cari Makanan (API)...',
+                style: const TextStyle(color: AppColors.textGrey, fontSize: 14),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
-  // Widget untuk Search Bar
-  Widget _buildSearchBar() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0),
-      child: TextField(
-        // DIUBAH: Menambahkan style font
-        style: const TextStyle(fontSize: 14),
-        decoration: InputDecoration(
-          hintText: 'Cari Makanan Disini...',
-          // DIUBAH: Menambahkan style font
-          hintStyle: const TextStyle(color: AppColors.textGrey, fontSize: 14),
-          prefixIcon: const Icon(
-            Icons.search,
-            color: AppColors.textGrey,
-            size: 28,
-          ),
-          filled: true,
-          // DIUBAH: Mengganti warna background search agar sesuai desain
-          fillColor: Colors.white,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(30),
-            // DIUBAH: Menambahkan border abu-abu tipis
-            borderSide: BorderSide(color: Colors.grey.shade300),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(30),
-            borderSide: BorderSide(color: Colors.grey.shade300),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(30),
-            borderSide: BorderSide(color: AppColors.primary, width: 2),
-          ),
-          // DIUBAH: Menyesuaikan padding internal
-          contentPadding: const EdgeInsets.symmetric(vertical: 14),
-        ),
-      ),
-    );
-  }
-
-  // --- PERUBAHAN 2 DI SINI ---
-  // Widget untuk App Bar custom
   Widget _buildAppBar(BuildContext context) {
-    // <-- 'context' diterima
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
       child: Row(
         children: [
-          CircleAvatar(
+          // Gambar profil masih lokal (asset) tidak apa-apa
+          const CircleAvatar(
             radius: 24,
-            // --- DIUBAH ---
-            // Pastikan Anda menaruh file (misal: 'profile.png') di folder assets/images/
             backgroundImage: AssetImage('assets/images/profile.png'),
-            // ----------------
           ),
           const SizedBox(width: 12),
           Column(
@@ -266,34 +180,39 @@ class HomeScreen extends StatelessWidget {
             children: [
               Text(
                 'Selamat Datang 👋',
-                // DIUBAH: Ukuran font diperbesar
                 style: TextStyle(color: AppColors.textGrey, fontSize: 16),
               ),
-              Text(
+              const Text(
                 'Marcus Aurelius',
-                // DIUBAH: Ukuran font diperbesar
                 style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
               ),
             ],
           ),
           const Spacer(),
           IconButton(
-            onPressed: () {
-              // Navigasi ke halaman pesanan
-              Navigator.pushNamed(
-                context,
-                '/order',
-              ); // <-- Navigasi ditambahkan
-            },
-            // DIUBAH: Ukuran icon diperbesar
+            onPressed: () => Navigator.pushNamed(context, '/order'),
             icon: const Icon(Icons.shopping_bag_outlined, size: 30),
           ),
-          IconButton(
-            onPressed: () {},
-            // DIUBAH: Ukuran icon diperbesar
-            icon: const Icon(Icons.notifications_none_outlined, size: 30),
-          ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildPromoBanner() {
+    // Banner promo masih statis (Asset) tidak apa-apa untuk UAS
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      child: Card(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        clipBehavior: Clip.antiAlias,
+        child: Image.asset(
+          'assets/images/promo_banner.png',
+          height: 200,
+          width: double.infinity,
+          fit: BoxFit.cover,
+          errorBuilder: (ctx, err, _) =>
+              Container(height: 200, color: Colors.grey),
+        ),
       ),
     );
   }

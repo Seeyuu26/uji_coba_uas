@@ -9,7 +9,7 @@ class RecommendedCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 205, // Tentukan lebar kartu
+      width: 160,
       margin: const EdgeInsets.symmetric(horizontal: 4.0),
       child: Card(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -17,79 +17,39 @@ class RecommendedCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Gambar dengan Promo dan Like [cite: 143]
             Stack(
               children: [
-                Image.asset(
-                  product.image,
-                  height: 180,
-                  width: 205,
+                // GANTI DARI ASSET KE NETWORK
+                Image.network(
+                  product.imageUrl,
+                  height: 140,
+                  width: 160,
                   fit: BoxFit.cover,
-                ),
-                // Tag Promo
-                if (product.isPromo)
-                  Positioned(
-                    top: 8,
-                    left: 8,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: const Text(
-                        'Promo',
-                        style: TextStyle(
-                          color: AppColors.textBlack,
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                // Icon Like
-                Positioned(
-                  top: 6,
-                  right: 6,
-                  child: Container(
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      product.isFavorite
-                          ? Icons.favorite
-                          : Icons.favorite_border,
-                      color: product.isFavorite
-                          ? Colors.red
-                          : AppColors.textGrey,
-                      size: 24,
-                    ),
+                  errorBuilder: (context, error, stackTrace) => const SizedBox(
+                    height: 140,
+                    child: Icon(Icons.broken_image),
                   ),
                 ),
+                // (Optional: Hapus logika promo/fav jika di database belum ada kolomnya)
               ],
             ),
-            // Detail Teks
             Padding(
               padding: const EdgeInsets.all(8.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    product.name, // [cite: 148]
+                    product.name,
                     style: const TextStyle(
-                      fontSize: 16,
                       fontWeight: FontWeight.bold,
+                      fontSize: 16,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    product.price, // [cite: 149]
+                    "Rp ${product.price}",
                     style: const TextStyle(
                       color: AppColors.textGrey,
                       fontSize: 14,

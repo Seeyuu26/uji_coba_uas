@@ -36,7 +36,7 @@ class _MainWrapperState extends State<MainWrapper> {
 
       // --- PERUBAHAN DI SINI ---
       bottomNavigationBar: SizedBox(
-        height: 90, // <-- 1. UBAH TINGGI BAR DI SINI (misal: 70)
+        height: 90,
         child: BottomNavigationBar(
           items: const <BottomNavigationBarItem>[
             BottomNavigationBarItem(
@@ -66,14 +66,11 @@ class _MainWrapperState extends State<MainWrapper> {
           onTap: _onItemTapped,
           type: BottomNavigationBarType.fixed,
           showUnselectedLabels: true,
-
-          // Properti untuk mengubah ukuran
-          iconSize: 35, // <-- 2. UBAH UKURAN IKON DI SINI (misal: 30)
-          selectedFontSize: 16, // <-- 3. UBAH UKURAN TULISAN (misal: 14)
-          unselectedFontSize: 16, // <-- 3. UBAH UKURAN TULISAN (misal: 14)
+          iconSize: 35,
+          selectedFontSize: 16,
+          unselectedFontSize: 16,
         ),
       ),
-      // --------------------------
     );
   }
 }

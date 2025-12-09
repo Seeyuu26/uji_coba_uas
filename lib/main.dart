@@ -43,13 +43,8 @@ class KumanYukApp extends StatelessWidget {
         '/': (context) => const SplashScreen(),
         '/main': (context) => const MainWrapper(),
         '/category': (context) => const CategoryScreen(),
-
-        // --- TAMBAHKAN BARIS INI ---
         '/order': (context) => const OrderScreen(),
-        // ---------------------------
-
-        // Anda bisa tambahkan halaman detail di sini
-        // '/detail': (context) => DetailScreen(),
+        '/search': (context) => const SearchScreen(),
       },
     );
   }

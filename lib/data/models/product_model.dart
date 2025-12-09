@@ -1,15 +1,22 @@
 class ProductModel {
+  final int id;
   final String name;
-  final String image; // Path ke gambar aset
-  final String price;
-  final bool isPromo;
-  final bool isFavorite;
+  final String imageUrl;
+  final int price;
 
   ProductModel({
+    required this.id,
     required this.name,
-    required this.image,
+    required this.imageUrl,
     required this.price,
-    this.isPromo = false,
-    this.isFavorite = false,
   });
+
+  factory ProductModel.fromJson(Map<String, dynamic> json) {
+    return ProductModel(
+      id: json['id'],
+      name: json['name'],
+      imageUrl: json['image_url'],
+      price: json['price'],
+    );
+  }
 }
