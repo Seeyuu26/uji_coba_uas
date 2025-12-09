@@ -4,7 +4,8 @@ import 'package:kuman_yukk/core/app_colors.dart';
 import 'package:kuman_yukk/presentation/screens/category_screen.dart';
 import 'package:kuman_yukk/presentation/screens/main_wrapper.dart';
 import 'package:kuman_yukk/presentation/screens/splash_screen.dart';
-import 'package:kuman_yukk/presentation/screens/order_screen.dart'; // <--- IMPORT SUDAH BENAR
+import 'package:kuman_yukk/presentation/screens/order_screen.dart';
+import 'package:kuman_yukk/presentation/screens/search_screen.dart';
 
 void main() {
   runApp(const KumanYukApp());

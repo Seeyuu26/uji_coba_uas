@@ -1,19 +1,28 @@
 import 'package:flutter/material.dart';
-// Sesuaikan path import ini
 import 'package:kuman_yukk/core/app_colors.dart';
-import 'package:kuman_yukk/data/dummy_data.dart';
-import 'package:kuman_yukk/data/models/product_model.dart';
+// Hapus import dummy_data.dart
 
 class OrderScreen extends StatelessWidget {
   const OrderScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // Ambil 3 item pertama dari dummy data sebagai contoh
-    final List<ProductModel> orderItems = [
-      dummyMainMenu[0],
-      dummyMainMenu[2],
-      dummyMainMenu[3], // Sesuaikan ini dengan data keranjang Anda
+    // Data statis sementara untuk tampilan UI (Mockup)
+    // Karena kita belum membuat fitur "Cart" di Backend Laravel
+    final List<Map<String, dynamic>> orderItems = [
+      {
+        'name': 'Soto Banjar',
+        'price': 'Rp 25.000',
+        'image':
+            'assets/images/soto_banjar.png', // Pastikan asset ini ada atau gunakan network dummy
+        'qty': 1,
+      },
+      {
+        'name': 'Nasi Kuning',
+        'price': 'Rp 15.000',
+        'image': 'assets/images/nasi_kuning.png',
+        'qty': 2,
+      },
     ];
 
     return Scaffold(
@@ -32,22 +41,18 @@ class OrderScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16.0),
         children: [
-          // Daftar item pesanan
+          // Render item pesanan dari list map
           ...orderItems.map((item) => _buildOrderItem(item)),
 
           const SizedBox(height: 24),
-
-          // Bagian Catatan
           _buildNotesSection(),
         ],
       ),
-      // Bottom Bar untuk Total dan Tombol Pesan
       bottomNavigationBar: _buildSummaryBottomBar(context),
     );
   }
 
-  // Widget untuk satu item pesanan
-  Widget _buildOrderItem(ProductModel product) {
+  Widget _buildOrderItem(Map<String, dynamic> item) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12.0),
       child: Container(
@@ -58,14 +63,15 @@ class OrderScreen extends StatelessWidget {
         ),
         child: Row(
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12.0),
-              child: Image.asset(
-                product.image,
-                width: 60,
-                height: 60,
-                fit: BoxFit.cover,
+            // Gunakan Icon placeholder jika gambar asset tidak ada
+            Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12.0),
+                color: Colors.grey[300],
               ),
+              child: const Icon(Icons.fastfood, color: Colors.grey),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -73,14 +79,14 @@ class OrderScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    product.name,
+                    item['name'],
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
                     ),
                   ),
                   Text(
-                    product.price, // Harga harus disesuaikan
+                    item['price'],
                     style: const TextStyle(
                       color: AppColors.textGrey,
                       fontSize: 14,
@@ -89,19 +95,16 @@ class OrderScreen extends StatelessWidget {
                 ],
               ),
             ),
-            // Tombol Counter
-            _buildQuantityCounter(),
+            _buildQuantityCounter(item['qty']),
           ],
         ),
       ),
     );
   }
 
-  // Widget untuk counter + / -
-  Widget _buildQuantityCounter() {
+  Widget _buildQuantityCounter(int qty) {
     return Row(
       children: [
-        // Tombol Kurang
         InkWell(
           onTap: () {},
           child: Container(
@@ -120,15 +123,13 @@ class OrderScreen extends StatelessWidget {
             ),
           ),
         ),
-        // Jumlah
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12.0),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12.0),
           child: Text(
-            '1',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            '$qty',
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
         ),
-        // Tombol Tambah
         InkWell(
           onTap: () {},
           child: Container(
@@ -147,7 +148,6 @@ class OrderScreen extends StatelessWidget {
     );
   }
 
-  // Widget untuk bagian catatan
   Widget _buildNotesSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -158,7 +158,7 @@ class OrderScreen extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         TextField(
-          maxLength: 200, // Menampilkan counter 0/200
+          maxLength: 200,
           maxLines: 3,
           decoration: InputDecoration(
             hintText: 'Contoh: Banyakin porsinya ya!',
@@ -179,14 +179,13 @@ class OrderScreen extends StatelessWidget {
     );
   }
 
-  // Widget untuk bottom bar
   Widget _buildSummaryBottomBar(BuildContext context) {
     return Container(
       padding: EdgeInsets.fromLTRB(
         16.0,
         16.0,
         16.0,
-        MediaQuery.of(context).padding.bottom + 16.0, // Padding aman area bawah
+        MediaQuery.of(context).padding.bottom + 16.0,
       ),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -195,7 +194,6 @@ class OrderScreen extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Baris Total Harga
           const Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -208,7 +206,7 @@ class OrderScreen extends StatelessWidget {
                 ),
               ),
               Text(
-                'Rp89.000', // Ini harus dihitung dinamis
+                'Rp 55.000',
                 style: TextStyle(
                   color: AppColors.textBlack,
                   fontSize: 20,
@@ -218,7 +216,6 @@ class OrderScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          // Tombol Tambah Pesanan
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(

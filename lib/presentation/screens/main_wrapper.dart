@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:kuman_yukk/core/app_colors.dart'; // Sesuaikan path import
-import 'package:kuman_yukk/presentation/screens/account_screen.dart'; // Sesuaikan path import
-import 'package:kuman_yukk/presentation/screens/favorites_screen.dart'; // Sesuaikan path import
-import 'package:kuman_yukk/presentation/screens/history_screen.dart'; // Sesuaikan path import
-import 'package:kuman_yukk/presentation/screens/home_screen.dart'; // Sesuaikan path import
+import 'package:kuman_yukk/core/app_colors.dart';
+import 'package:kuman_yukk/presentation/screens/account_screen.dart';
+import 'package:kuman_yukk/presentation/screens/favorites_screen.dart';
+import 'package:kuman_yukk/presentation/screens/history_screen.dart';
+import 'package:kuman_yukk/presentation/screens/home_screen.dart';
 
 class MainWrapper extends StatefulWidget {
   const MainWrapper({super.key});
@@ -33,10 +33,8 @@ class _MainWrapperState extends State<MainWrapper> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: _pages[_selectedIndex],
-
-      // --- PERUBAHAN DI SINI ---
       bottomNavigationBar: SizedBox(
-        height: 90,
+        height: 70, // Tinggi navbar
         child: BottomNavigationBar(
           items: const <BottomNavigationBarItem>[
             BottomNavigationBarItem(
@@ -64,39 +62,14 @@ class _MainWrapperState extends State<MainWrapper> {
           selectedItemColor: AppColors.primary,
           unselectedItemColor: AppColors.textGrey,
           onTap: _onItemTapped,
-          type: BottomNavigationBarType.fixed,
+          type:
+              BottomNavigationBarType.fixed, // Penting agar semua label tampil
           showUnselectedLabels: true,
-          iconSize: 35,
-          selectedFontSize: 16,
-          unselectedFontSize: 16,
+          iconSize: 30, // Ukuran icon
+          selectedFontSize: 14, // Ukuran font saat aktif
+          unselectedFontSize: 14, // Ukuran font saat tidak aktif
         ),
       ),
     );
-  }
-}
-
-// --- Placeholder untuk halaman lain ---
-
-class HistoryScreen extends StatelessWidget {
-  const HistoryScreen({super.key});
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(body: Center(child: Text('Halaman Riwayat')));
-  }
-}
-
-class FavoritesScreen extends StatelessWidget {
-  const FavoritesScreen({super.key});
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(body: Center(child: Text('Halaman Suka')));
-  }
-}
-
-class AccountScreen extends StatelessWidget {
-  const AccountScreen({super.key});
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(body: Center(child: Text('Halaman Akun')));
   }
 }

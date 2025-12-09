@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-// Sesuaikan path import
 import 'package:kuman_yukk/core/app_colors.dart';
 import 'package:kuman_yukk/data/models/product_model.dart';
 
@@ -15,59 +14,24 @@ class MenuItemCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Gambar dengan Promo dan Like
+          // Gambar Makanan (Network Image)
           Stack(
             children: [
-              Image.asset(
-                product.image,
-                height: 165, // Tinggi gambar
+              Image.network(
+                product.imageUrl, // Menggunakan URL dari API
+                height: 140,
                 width: double.infinity,
                 fit: BoxFit.cover,
-              ),
-              // Tag Promo
-              if (product.isPromo)
-                Positioned(
-                  top: 8,
-                  left: 8,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Text(
-                      'Promo',
-                      style: TextStyle(
-                        color: AppColors.textBlack,
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
-              // Icon Like
-              Positioned(
-                top: 6,
-                right: 6,
-                child: Container(
-                  height: 28,
-                  width: 28,
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    product.isFavorite ? Icons.favorite : Icons.favorite_border,
-                    color: product.isFavorite ? Colors.red : AppColors.textGrey,
-                    size: 16,
-                  ),
+                errorBuilder: (ctx, err, _) => Container(
+                  height: 140,
+                  color: Colors.grey[200],
+                  child: const Icon(Icons.broken_image, color: Colors.grey),
                 ),
               ),
+              // Jika nanti database ada promo, bisa dikembalikan logikanya di sini
             ],
           ),
+
           // Detail Teks
           Padding(
             padding: const EdgeInsets.all(8.0),
@@ -76,24 +40,20 @@ class MenuItemCard extends StatelessWidget {
               children: [
                 Text(
                   product.name,
-                  // --- UBAH UKURAN FONT NAMA DI SINI ---
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
-                    fontSize: 16, // <-- Diperbesar (misal: 16)
+                    fontSize: 16,
                   ),
-                  // ------------------------------------
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  product.price,
-                  // --- UBAH UKURAN FONT HARGA DI SINI ---
+                  "Rp ${product.price}",
                   style: const TextStyle(
                     color: AppColors.textGrey,
-                    fontSize: 14, // <-- Diperbesar (misal: 14)
+                    fontSize: 14,
                   ),
-                  // --------------------------------------
                 ),
               ],
             ),
